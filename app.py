@@ -74,11 +74,12 @@ if st.button("Submit Complaint"):
                 st.success("AI Response")
                 st.write(answer)
 
-            except Exception:
-                st.error(
-                    "Unable to generate a response. "
-                    "Please check your API settings and try again."
-                )
+            except requests.exceptions.HTTPError as e:
+    st.error(f"Groq API Error: {e}")
+    st.write(response.text)
+
+except Exception as e:
+    st.error(f"Error: {e}")
 
 st.divider()
 st.caption("RecallDesk AI | Powered by Groq")
