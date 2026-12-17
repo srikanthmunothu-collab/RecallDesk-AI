@@ -16,12 +16,14 @@ api_key = st.secrets.get("GROQ_API_KEY", "")
 st.info("Your AI support assistant is ready!")
 
 customer_id = st.text_input("Customer ID")
+
 complaint = st.text_area(
     "Describe your problem",
     placeholder="Example: My order has not arrived yet."
 )
 
 if st.button("Submit Complaint"):
+
     if not customer_id.strip() or not complaint.strip():
         st.warning("Please enter your Customer ID and complaint.")
 
@@ -56,19 +58,21 @@ if st.button("Submit Complaint"):
                 )
 
                 response.raise_for_status()
+
                 answer = response.json()["choices"][0]["message"]["content"]
 
                 st.success("AI Response")
                 st.write(answer)
-except requests.exceptions.HTTPError as e:
-    st.error(f"Groq API Error: {e}")
-    st.code(response.text)
 
-except requests.exceptions.RequestException as e:
-    st.error(f"Connection Error: {e}")
+            except requests.exceptions.HTTPError:
+                st.error("Groq API returned an error:")
+                st.code(response.text)
+
+            except requests.exceptions.RequestException as e:
+                st.error(f"Connection error: {e}")
 
             except (KeyError, ValueError, IndexError):
-                st.error("Could not read the AI response. Please try again.")
+                st.error("Unable to read the AI response.")
 
 st.divider()
 st.caption("RecallDesk AI | Powered by Groq")
