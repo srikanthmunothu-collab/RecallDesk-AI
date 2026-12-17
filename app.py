@@ -60,9 +60,12 @@ if st.button("Submit Complaint"):
 
                 st.success("AI Response")
                 st.write(answer)
+except requests.exceptions.HTTPError as e:
+    st.error(f"Groq API Error: {e}")
+    st.code(response.text)
 
-            except requests.exceptions.RequestException as e:
-                st.error(f"Groq API Error: {e}")
+except requests.exceptions.RequestException as e:
+    st.error(f"Connection Error: {e}")
 
             except (KeyError, ValueError, IndexError):
                 st.error("Could not read the AI response. Please try again.")
