@@ -11,19 +11,17 @@ st.set_page_config(
 st.title("🛍️ RecallDesk AI")
 st.subheader("AI-Powered E-commerce Customer Support")
 
-st.info("Your AI support assistant is ready!")
-
 api_key = st.secrets.get("GROQ_API_KEY", "")
 
-customer_id = st.text_input("Customer ID")
+st.info("Your AI support assistant is ready!")
 
+customer_id = st.text_input("Customer ID")
 complaint = st.text_area(
     "Describe your problem",
     placeholder="Example: My order has not arrived yet."
 )
 
 if st.button("Submit Complaint"):
-
     if not customer_id.strip() or not complaint.strip():
         st.warning("Please enter your Customer ID and complaint.")
 
@@ -32,7 +30,6 @@ if st.button("Submit Complaint"):
 
     else:
         with st.spinner("AI is preparing your response..."):
-
             try:
                 response = requests.post(
                     "https://api.groq.com/openai/v1/chat/completions",
@@ -45,21 +42,11 @@ if st.button("Submit Complaint"):
                         "messages": [
                             {
                                 "role": "system",
-                                "content": (
-                                    "You are RecallDesk AI, a helpful "
-                                    "e-commerce customer support assistant. "
-                                    "Understand customer complaints and "
-                                    "provide polite, clear solutions. "
-                                    "Never claim an order was changed or "
-                                    "refunded unless verified."
-                                )
+                                "content": "You are RecallDesk AI, a helpful e-commerce customer support assistant. Give polite and clear solutions. Never claim an order was changed or refunded unless verified."
                             },
                             {
                                 "role": "user",
-                                "content": (
-                                    f"Customer ID: {customer_id}\n"
-                                    f"Complaint: {complaint}"
-                                )
+                                "content": f"Customer ID: {customer_id}\nComplaint: {complaint}"
                             }
                         ],
                         "temperature": 0.5,
@@ -74,12 +61,11 @@ if st.button("Submit Complaint"):
                 st.success("AI Response")
                 st.write(answer)
 
-            except requests.exceptions.HTTPError as e:
-    st.error(f"Groq API Error: {e}")
-    st.write(response.text)
+            except requests.exceptions.RequestException as e:
+                st.error(f"Groq API Error: {e}")
 
-except Exception as e:
-    st.error(f"Error: {e}")
+            except (KeyError, ValueError, IndexError):
+                st.error("Could not read the AI response. Please try again.")
 
 st.divider()
 st.caption("RecallDesk AI | Powered by Groq")
